@@ -22,7 +22,8 @@ function nivelDoEnv(): Nivel {
 function logadorDoProcesso(servico: () => string, exportar: boolean, fixos?: Atributos): Logador {
   return criarLogador({
     servico,
-    emissor: exportar ? logs.getLogger(servico()) : undefined,
+    // Pedido a cada registro: um logger criado antes do SDK, por outra cópia do `@opentelemetry/api`, nunca recebe o provider.
+    emissor: exportar ? { emit: (registro) => logs.getLogger(servico()).emit(registro) } : undefined,
     nivel: nivelDoEnv,
     correlacao: correlationIdAtual,
     fixos
