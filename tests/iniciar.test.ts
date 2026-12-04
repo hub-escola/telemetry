@@ -1,5 +1,6 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { logs } from '@opentelemetry/api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { atributosDoErro, iniciarTelemetria, obterLogger } from '../src/index.js';
 
@@ -54,6 +55,19 @@ describe('iniciarTelemetria', () => {
       'error.type': 'TypeError',
       'error.message': 'boom'
     });
+  });
+
+  it('obterLogger pede o emissor ao OpenTelemetry só na hora de gravar', () => {
+    // Biblioteca com cópia própria deste pacote cria o logger antes de o SDK existir: guardado aí, nada chega.
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const emit = vi.fn();
+    const pedir = vi.spyOn(logs, 'getLogger').mockReturnValue({ emit } as never);
+
+    const logger = obterLogger('rabbitmq');
+    expect(pedir).not.toHaveBeenCalled();
+    logger.info('olá');
+
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ body: 'olá' }));
   });
 
   it('obterLogger usa o serviço do processo e marca o componente', () => {
