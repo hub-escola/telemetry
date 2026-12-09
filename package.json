@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@opentelemetry/api": "^1.10.0",
-    "@opentelemetry/sdk-node": "^0.301.2"
+    "@opentelemetry/sdk-node": "^0.302.0"
   },
   "repository": {
     "type": "git",
