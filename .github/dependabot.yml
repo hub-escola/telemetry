@@ -8,6 +8,10 @@ updates:
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # Majors só à mão, com teste. Os pacotes do OpenTelemetry são atualizados aqui, juntos e à mão, e depois repinados nos consumidores.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
